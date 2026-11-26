@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "WebRTC Leak Prevent",
+  "version": "2.5",
+  "description": "Prevent WebRTC leaks using the official browser privacy API.",
+  "icons": {
+    "128": "/img/icon128.png"
+  },
+  "action": {
+    "default_title": "WebRTC Leak Prevent",
+    "default_popup": "/src/ui/popup/popup.html"
+  },
+  "options_ui": {
+    "page": "/src/ui/dashboard/dashboard.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "js/background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "privacy"],
+  "optional_permissions": ["scripting", "tabs"],
+  "host_permissions": [],
+  "optional_host_permissions": ["<all_urls>"],
+  "minimum_chrome_version": "102"
+}
