@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebRTC Leak Prevent</title>
+    <link rel="icon" type="image/png" href="/img/icon128.png">
+    <link rel="stylesheet" href="/src/ui/styles/tokens.css">
+    <link rel="stylesheet" href="/src/ui/popup/popup.css">
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="popup-header">
+        <span class="brand-title">WebRTC Leak Prevent</span>
+        <button id="openDashboardBtn" class="btn btn-primary btn-sm" type="button">
+          Open Dashboard
+        </button>
+      </header>
+
+      <section id="statusSection" class="status-banner status-tone" data-status="unsupported">
+        <div class="status-head">
+          <div class="status-title-row">
+            <span id="statusIcon" class="status-icon"></span>
+            <strong id="statusLabel">Checking...</strong>
+          </div>
+          <label class="switch" title="Enable or disable WebRTC protection">
+            <input id="protectionEnabled" type="checkbox" aria-label="Enable WebRTC protection">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <p id="statusDescription" class="status-desc"></p>
+        <ul id="statusReasons" class="reasons-list" hidden></ul>
+      </section>
+
+      <section class="panel-block">
+        <div class="meta-line">
+          <span id="browserName">-</span>
+          <span aria-hidden="true">·</span>
+          <span id="incognitoText">Incognito: -</span>
+          <span aria-hidden="true">·</span>
+          <span class="tabular" id="lastChecked">Checked: -</span>
+        </div>
+        <div class="policy-row">
+          <span class="field-label">Effective policy</span>
+          <code id="effectivePolicy" class="mono policy-value">-</code>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <div class="section-head">
+          <span class="section-title">Quick Profile</span>
+          <div class="head-actions">
+            <button id="lockdownBtn" class="btn btn-danger btn-sm" type="button" title="Apply Strict WebRTC + all privacy hardening">Lockdown</button>
+            <button id="verifyNowBtn" class="btn btn-sm" type="button">Verify</button>
+          </div>
+        </div>
+        <div id="profileList" class="profile-list" role="radiogroup" aria-label="Protection profile"></div>
+
+        <div id="customPolicyBox" class="custom-policy-box" hidden>
+          <label class="field-label" for="customPolicySelect">Custom policy</label>
+          <select id="customPolicySelect" class="select-input"></select>
+        </div>
+      </section>
+
+      <footer class="popup-footer">
+        <div class="footer-credits">
+          <span>v2.5</span>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/a8763506128977812212307169331690/WebRTC-Leak-Prevent" target="_blank" rel="noreferrer">WebRTC Leak Prevent</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/DrSmoK3y/WebRTC-Leak-Prevent" target="_blank" rel="noreferrer">DrSmoK3y</a>
+        </div>
+        <button id="footerDiagBtn" class="text-link" type="button">Diagnostics</button>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/ui/popup/popup.js"></script>
+  </body>
+</html>

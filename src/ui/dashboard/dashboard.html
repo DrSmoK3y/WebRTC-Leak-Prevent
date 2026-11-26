@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebRTC Leak Prevent — Dashboard</title>
+    <meta name="description" content="Manage WebRTC privacy policies, privacy hardening, page trap shield, and ICE candidate diagnostics.">
+    <meta property="og:title" content="WebRTC Leak Prevent">
+    <meta property="og:description" content="Manage WebRTC privacy policies, privacy hardening, page trap shield, and ICE candidate diagnostics.">
+    <link rel="icon" type="image/png" href="/img/icon128.png">
+    <link rel="stylesheet" href="/src/ui/styles/tokens.css">
+    <link rel="stylesheet" href="/src/ui/dashboard/dashboard.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Dashboard sections">
+        <div class="sidebar-brand">
+          <img src="/img/icon128.png" alt="WebRTC Leak Prevent icon" class="brand-icon" width="24" height="24">
+          <span class="brand-name">WebRTC Leak Prevent</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item" data-view="overview" aria-current="page">Overview</button>
+          <button type="button" class="nav-item" data-view="profiles">Profiles &amp; Settings</button>
+          <button type="button" class="nav-item" data-view="shield">Page Trap Shield</button>
+          <button type="button" class="nav-item" data-view="diagnostics">Diagnostics</button>
+          <button type="button" class="nav-item" data-view="activity">Activity Log</button>
+          <button type="button" class="nav-item" data-view="docs">Guide &amp; Docs</button>
+          <button type="button" class="nav-item" data-view="privacy">Privacy &amp; About</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-meta">
+            <span>Version 2.5</span>
+            <span aria-hidden="true">·</span>
+            <span>Zero telemetry</span>
+          </div>
+          <a id="previewPopupLink" href="/popup" class="preview-link" hidden>Open Popup View</a>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="breadcrumb" id="breadcrumbTitle">WebRTC Leak Prevent / Overview</div>
+          <div class="topbar-actions">
+            <a id="downloadZipTopBtn" href="/download/chromium.zip" download="webrtc-leak-prevent-v2.5-chromium.zip" class="btn btn-primary" hidden>
+              Download Extension (.zip)
+            </a>
+            <button id="lockdownModeBtn" class="btn btn-danger" type="button">Lockdown Mode</button>
+            <button id="themeToggleBtn" class="btn" type="button">Dark mode</button>
+            <button id="verifyNowBtn" class="btn" type="button">Verify Protection</button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <!-- VIEW 1: OVERVIEW -->
+          <section id="view-overview" class="view-panel">
+            <div id="webDownloadBanner" class="surface download-panel" hidden>
+              <div class="download-copy">
+                <h2 class="section-heading">Install Browser Extension (v2.5)</h2>
+                <p class="muted-copy">
+                  Download the clean, zero-telemetry extension package (excluding web preview shims), unzip it, and load via
+                  <code class="mono">chrome://extensions</code> (Developer mode) or <code class="mono">about:debugging</code>.
+                </p>
+              </div>
+              <div class="download-actions">
+                <a href="/download/chromium.zip" download="webrtc-leak-prevent-v2.5-chromium.zip" class="btn btn-primary">
+                  Download Chromium (.zip)
+                </a>
+                <a href="/download/firefox.zip" download="webrtc-leak-prevent-v2.5-firefox.zip" class="btn">
+                  Download Firefox (.zip)
+                </a>
+              </div>
+            </div>
+
+            <div id="overviewStatusCard" class="surface status-panel status-tone" data-status="unsupported">
+              <div class="status-panel-head">
+                <div class="status-heading">
+                  <span id="overviewStatusIcon" class="status-icon"></span>
+                  <div>
+                    <h1 id="overviewStatusLabel" class="view-title">Checking protection...</h1>
+                    <p id="overviewStatusDesc" class="muted-copy"></p>
+                  </div>
+                </div>
+                <div class="toggle-group">
+                  <span id="enabledStateText" class="toggle-label">Protection</span>
+                  <label class="switch">
+                    <input id="protectionEnabled" type="checkbox" aria-label="Enable WebRTC Leak Protection">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+              <ul id="overviewReasons" class="reasons-list" hidden></ul>
+            </div>
+
+            <div id="conflictCallout" class="surface conflict-panel" hidden>
+              <strong>Protection conflict detected</strong>
+              <p id="conflictDetails" class="muted-copy"></p>
+            </div>
+
+            <div class="kpi-strip surface">
+              <div class="kpi-cell">
+                <span class="kpi-label">Active profile</span>
+                <strong id="kpiProfile" class="kpi-value">-</strong>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Effective browser policy</span>
+                <code id="kpiPolicy" class="kpi-value mono">-</code>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Level of control</span>
+                <code id="kpiControl" class="kpi-value mono">-</code>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Last verified</span>
+                <strong id="kpiChecked" class="kpi-value tabular">-</strong>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <section class="surface section-card">
+                <h2 class="section-heading">Browser Compatibility</h2>
+                <p class="muted-copy">Detected runtime capabilities for this browser environment.</p>
+                <table class="data-table">
+                  <tbody id="capabilitiesTableBody"></tbody>
+                </table>
+              </section>
+
+              <section class="surface section-card">
+                <h2 class="section-heading">Incognito &amp; Private Coverage</h2>
+                <p id="incognitoStatusCopy" class="muted-copy">Checking Incognito access...</p>
+                <div class="divider"></div>
+                <p class="muted-copy">
+                  Chromium extensions cannot modify WebRTC behavior inside Incognito windows unless
+                  <strong>Allow in Incognito</strong> is enabled in browser extension settings.
+                </p>
+                <div class="inline-actions">
+                  <button id="goDiagnosticsBtn" class="btn" type="button">Run Leak Diagnostics</button>
+                  <button id="goProfilesBtn" class="btn" type="button">Configure Profile &amp; Hardening</button>
+                  <button id="goDocsBtn" class="btn" type="button">Read Simple Guide</button>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- VIEW 2: PROFILES & SETTINGS -->
+          <section id="view-profiles" class="view-panel" hidden>
+            <section class="surface section-card">
+              <h2 class="section-heading">Protection Profiles</h2>
+              <p class="muted-copy">
+                Only profiles and policies supported by your current browser are shown.
+              </p>
+              <div id="profileCardsGrid" class="profile-grid"></div>
+
+              <div id="customPolicyPanel" class="sub-panel" hidden>
+                <label class="field-label" for="customPolicySelect">Custom WebRTC IP handling policy</label>
+                <select id="customPolicySelect" class="input-control"></select>
+              </div>
+
+              <div class="sub-panel">
+                <label class="field-label" for="networkContextSelect">Your connection setup (Proxy-leak advisory)</label>
+                <select id="networkContextSelect" class="input-control">
+                  <option value="system_vpn">System / OS-level VPN (TUN/TAP adapter)</option>
+                  <option value="browser_proxy">Browser Extension VPN or HTTP/SOCKS Proxy</option>
+                  <option value="direct">Direct Connection (No VPN or Proxy)</option>
+                </select>
+                <p class="muted-copy">
+                  If you use a browser extension VPN or proxy, Balanced mode can still leak your ISP IP over WebRTC UDP. Choose Browser Extension VPN / Proxy so we warn you unless Strict mode is active.
+                </p>
+              </div>
+            </section>
+
+            <section class="surface section-card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-heading">Browser Privacy Hardening (Zero Extra Permissions)</h2>
+                  <p class="muted-copy">
+                    Uses your existing <code class="mono">privacy</code> permission to close common browser leak and tracking vectors.
+                  </p>
+                </div>
+                <button id="lockdownHardeningBtn" class="btn btn-danger" type="button">Enable All (Lockdown)</button>
+              </div>
+              <div id="hardeningList" class="hardening-list"></div>
+            </section>
+
+            <div class="two-col">
+              <section class="surface section-card">
+                <h2 class="section-heading">Recovery &amp; Monitoring</h2>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Automatic profile recovery</div>
+                    <div class="muted-copy">Restore your saved profile on startup or if another script resets it while controllable (includes anti-loop circuit breaker).</div>
+                  </div>
+                  <label class="switch">
+                    <input id="autoRecoverToggle" type="checkbox" aria-label="Auto-recover saved profile">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Record external change alerts</div>
+                    <div class="muted-copy">Log external WebRTC policy changes and extension conflicts in the local activity log.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="notifyExternalToggle" type="checkbox" aria-label="Record external change alerts">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <label class="field-label" for="customStunInput">Custom STUN server (opt-in diagnostics only)</label>
+                <div class="input-row">
+                  <input id="customStunInput" class="input-control mono" type="text" placeholder="stun:stun.l.google.com:19302">
+                  <button id="saveStunBtn" class="btn" type="button">Save</button>
+                </div>
+                <p id="stunSaveFeedback" class="feedback-line" hidden></p>
+              </section>
+
+              <section class="surface section-card">
+                <h2 class="section-heading">Settings Backup (Export / Import)</h2>
+                <p class="muted-copy">
+                  Export your local preferences as JSON or import a previously saved configuration.
+                </p>
+                <div class="inline-actions">
+                  <button id="exportSettingsBtn" class="btn" type="button">Export JSON</button>
+                  <label class="btn" for="importSettingsInput">Import JSON</label>
+                  <input id="importSettingsInput" type="file" accept="application/json,.json" hidden>
+                </div>
+                <p id="importFeedback" class="feedback-line" hidden></p>
+              </section>
+            </div>
+          </section>
+
+          <!-- VIEW 3: PAGE TRAP SHIELD & X-RAY -->
+          <section id="view-shield" class="view-panel" hidden>
+            <section class="surface status-panel">
+              <div class="status-panel-head">
+                <div>
+                  <h1 class="view-title">Page Trap Shield &amp; X-Ray Inspector</h1>
+                  <p class="muted-copy">
+                    Optional protection against invisible clickjacking overlays, unexpected new-tab/pop-under redirects, Back-button history floods, and clipboard hijacking. Uses optional permissions requested only when you enable it.
+                  </p>
+                  <div id="shieldMetaLine" class="hardening-meta mono">Checking optional permissions...</div>
+                </div>
+                <div class="toggle-group">
+                  <span id="shieldEnabledText" class="toggle-label">Shield Off</span>
+                  <label class="switch">
+                    <input id="shieldEnabledToggle" type="checkbox" aria-label="Enable Page Trap Shield">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+              <p id="shieldFeedback" class="feedback-line" hidden></p>
+            </section>
+
+            <section class="surface section-card">
+              <h2 class="section-heading">Trap Defenses</h2>
+              <p class="muted-copy">Choose which active page protections run when Page Trap Shield is enabled.</p>
+              <div class="hardening-list">
+                <div class="hardening-row">
+                  <div>
+                    <div class="setting-title">Intercept Unexpected New-Tab &amp; Popup Redirects</div>
+                    <div class="muted-copy">Catches <code class="mono">window.open()</code> and hidden link <code class="mono">.click()</code> pop-unders, shows the destination URL in a toast, and lets you click <strong>Open Anyway</strong> or <strong>Block &amp; Dismiss</strong>. Also adds <code class="mono">rel="noopener noreferrer"</code> to <code class="mono">_blank</code> links.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="shieldPopupsToggle" type="checkbox" aria-label="Intercept popup and new-tab redirects">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="hardening-row">
+                  <div>
+                    <div class="setting-title">Guard Back-Button History Traps</div>
+                    <div class="muted-copy">Stops pages from flooding <code class="mono">history.pushState()</code> (&gt;4 pushes in 2 seconds) to lock your Back button on an ad page.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="shieldHistoryToggle" type="checkbox" aria-label="Guard back-button history traps">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="hardening-row">
+                  <div>
+                    <div class="setting-title">Guard Copy-Event Clipboard Hijacking</div>
+                    <div class="muted-copy">Blocks scripts from silently replacing your copied text via <code class="mono">navigator.clipboard.writeText()</code> during a copy action.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="shieldClipboardToggle" type="checkbox" aria-label="Guard clipboard hijacking">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="hardening-row">
+                  <div>
+                    <div class="setting-title">X-Ray: Highlight Transparent Overlays &amp; Hidden Elements</div>
+                    <div class="muted-copy">Marks low-opacity clickjacking overlays (<code class="mono">opacity &lt; 0.15</code>), <code class="mono">1x1</code> hidden iframes, and off-screen click traps with a dashed red border without breaking legitimate dropdown menus.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="shieldXrayHighlightToggle" type="checkbox" aria-label="Highlight hidden overlays during X-Ray scan">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="hardening-row">
+                  <div>
+                    <div class="setting-title">X-Ray: Neutralize Invisible Overlay Clicks</div>
+                    <div class="muted-copy">Sets <code class="mono">pointer-events: none</code> on flagged transparent overlays during an X-Ray scan so your clicks pass cleanly to the real buttons underneath.</div>
+                  </div>
+                  <label class="switch">
+                    <input id="shieldNeutralizeToggle" type="checkbox" aria-label="Neutralize invisible overlay clicks">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section class="surface section-card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-heading">X-Ray Page Inspector</h2>
+                  <p id="xraySubtitle" class="muted-copy">
+                    Scan the active browser tab for invisible overlays, hidden links/iframes, and active <code class="mono">&lt;script&gt;</code> tags.
+                  </p>
+                </div>
+                <div class="inline-actions" style="margin-top: 0;">
+                  <button id="runXrayBtn" class="btn btn-primary" type="button">Run X-Ray Scan</button>
+                  <button id="clearXrayBtn" class="btn" type="button">Clear Highlights</button>
+                </div>
+              </div>
+              <p id="xrayStatusLine" class="feedback-line"></p>
+
+              <div class="kpi-strip surface" style="margin-top: 0.9rem;">
+                <div class="kpi-cell">
+                  <span class="kpi-label">Transparent overlays</span>
+                  <strong id="xrayOverlaysCount" class="kpi-value tabular">0</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">Tiny 0x0 / 1x1 hidden</span>
+                  <strong id="xrayTinyCount" class="kpi-value tabular">0</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">Off-screen hidden</span>
+                  <strong id="xrayOffscreenCount" class="kpi-value tabular">0</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">Scripts on page</span>
+                  <strong id="xrayScriptCount" class="kpi-value tabular">0</strong>
+                </div>
+              </div>
+
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Trap Type</th>
+                    <th>Tag</th>
+                    <th>Opacity / Z-Index</th>
+                    <th>Target / ID</th>
+                  </tr>
+                </thead>
+                <tbody id="xrayFindingsBody">
+                  <tr>
+                    <td colspan="4" class="muted-copy">No X-Ray scan run yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </section>
+
+          <!-- VIEW 4: DIAGNOSTICS -->
+          <section id="view-diagnostics" class="view-panel" hidden>
+            <section class="surface section-card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-heading">WebRTC ICE Candidate Diagnostics</h2>
+                  <p class="muted-copy">
+                    Local diagnostics run offline (<code class="mono">iceServers: []</code>). Remote STUN testing is strictly opt-in and checks for IPv4/IPv6 dual-stack exposure.
+                  </p>
+                </div>
+                <button id="copyDiagReportBtn" class="btn" type="button" disabled>Copy Report JSON</button>
+              </div>
+
+              <div class="consent-box">
+                <p id="stunDisclosureText" class="muted-copy"></p>
+                <label class="checkbox-line">
+                  <input id="remoteStunOptIn" type="checkbox">
+                  <span>I consent to send a STUN binding request to the configured STUN server for this test.</span>
+                </label>
+              </div>
+
+              <div class="inline-actions">
+                <button id="runLocalDiagBtn" class="btn btn-primary" type="button">Run Local Diagnostics (Offline)</button>
+                <button id="runStunDiagBtn" class="btn" type="button">Run Opt-in Remote STUN Test</button>
+              </div>
+              <p id="diagStatusText" class="feedback-line"></p>
+            </section>
+
+            <section id="diagEmptyState" class="surface section-card">
+              <h3 class="section-heading">No Diagnostic Run Yet</h3>
+              <p class="muted-copy">
+                Run a local offline ICE gathering test to inspect whether your browser exposes raw private IPv4/IPv6 addresses or obfuscates them with mDNS (<code class="mono">.local</code>).
+              </p>
+            </section>
+
+            <div id="diagResultWrapper" hidden>
+              <div class="kpi-strip surface">
+                <div class="kpi-cell">
+                  <span class="kpi-label">WebRTC availability</span>
+                  <strong id="diagAvail" class="kpi-value">-</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">ICE gathering</span>
+                  <strong id="diagGather" class="kpi-value tabular">-</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">Raw local IP</span>
+                  <strong id="diagRawLocal" class="kpi-value">-</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">mDNS obfuscation</span>
+                  <strong id="diagMdns" class="kpi-value">-</strong>
+                </div>
+                <div class="kpi-cell">
+                  <span class="kpi-label">Public IP (STUN)</span>
+                  <strong id="diagPublicIp" class="kpi-value">-</strong>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <section class="surface section-card">
+                  <h3 class="section-heading">Observed Candidates</h3>
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Type</th>
+                        <th>Address / Identifier</th>
+                        <th>Category</th>
+                        <th class="num-col">Port</th>
+                      </tr>
+                    </thead>
+                    <tbody id="diagCandidatesTableBody"></tbody>
+                  </table>
+                </section>
+
+                <section class="surface section-card">
+                  <h3 class="section-heading">Technical Analysis</h3>
+                  <ul id="diagFindingsList" class="findings-list"></ul>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 5: ACTIVITY LOG -->
+          <section id="view-activity" class="view-panel" hidden>
+            <section class="surface section-card">
+              <div class="section-top">
+                <div>
+                  <h2 class="section-heading">Local Activity Log</h2>
+                  <p class="muted-copy">Stored locally on this device only. No IP addresses or browsing history are recorded.</p>
+                </div>
+                <button id="clearLogsBtn" class="btn btn-danger" type="button">Clear Log</button>
+              </div>
+
+              <div class="filter-bar">
+                <div class="segmented" role="tablist" aria-label="Filter log events">
+                  <button type="button" class="seg-btn active" data-log-filter="all">All</button>
+                  <button type="button" class="seg-btn" data-log-filter="protection">Protection</button>
+                  <button type="button" class="seg-btn" data-log-filter="conflict">Conflicts &amp; Changes</button>
+                  <button type="button" class="seg-btn" data-log-filter="diagnostic">Diagnostics</button>
+                </div>
+                <input id="logSearchInput" class="input-control search-input" type="search" placeholder="Search events...">
+              </div>
+
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="activityTableBody"></tbody>
+              </table>
+              <p id="activityEmptyState" class="muted-copy empty-copy" hidden>
+                No matching activity entries found.
+              </p>
+            </section>
+          </section>
+
+          <!-- VIEW 6: SIMPLE GUIDE & DOCS -->
+          <section id="view-docs" class="view-panel" hidden>
+            <section class="surface section-card">
+              <div class="section-top">
+                <div>
+                  <h1 class="view-title">Simple Guide — What Every Feature Does</h1>
+                  <p class="muted-copy">Plain-language guide explaining every button, toggle, status, and tool inside WebRTC Leak Prevent v2.5.</p>
+                </div>
+                <input id="docsSearchInput" class="input-control search-input" type="search" placeholder="Search guide (e.g. Strict, STUN, X-Ray)...">
+              </div>
+            </section>
+
+            <div class="docs-grid" id="docsCardsContainer">
+              <article class="surface section-card doc-card">
+                <h2 class="section-heading">1. Top Buttons &amp; Master Switch</h2>
+                <ul class="plain-list">
+                  <li><strong>Protection Switch (On/Off):</strong> Turns WebRTC IP protection on or off. When Off, the browser uses its normal default setting.</li>
+                  <li><strong>Lockdown Mode:</strong> One-click panic button. Switches WebRTC to the strictest mode (Strict on Chrome, Emergency Disable on Firefox) and turns on all 5 Privacy Hardening protections at once.</li>
+                  <li><strong>Verify Protection:</strong> Re-checks the browser right now to confirm your setting is still active and clears any conflict loop pause.</li>
+                  <li><strong>Dark / Light Mode:</strong> Switches the dashboard and popup colors between light and dark themes.</li>
+                  <li><strong>Download Extension (.zip):</strong> Shown only in the web preview so you can download the clean Chromium or Firefox extension zip.</li>
+                </ul>
+              </article>
+
+              <article class="surface section-card doc-card">
+                <h2 class="section-heading">2. WebRTC Protection Profiles</h2>
+                <ul class="plain-list">
+                  <li><strong>Balanced Protection (Recommended):</strong> Hides your private local Wi-Fi/LAN IP while keeping voice and video calls (Meet, Discord, Zoom) working normally.</li>
+                  <li><strong>Strict Protection:</strong> Blocks direct UDP connections unless they go through a proxy. Best if you use a <em>Browser Extension VPN / Proxy</em>. Some peer-to-peer calls may stop working without a UDP proxy.</li>
+                  <li><strong>Proxy Only (Firefox only):</strong> Forces WebRTC to go through Firefox's configured proxy only.</li>
+                  <li><strong>Custom Protection:</strong> Lets advanced users pick any supported raw browser policy manually.</li>
+                  <li><strong>Emergency Disable (Firefox only):</strong> Completely turns off WebRTC (<code class="mono">RTCPeerConnection</code>) so no website can use it at all.</li>
+                  <li><strong>Your Connection Setup:</strong> Tell the extension whether you use a System VPN, a Browser Extension Proxy, or Direct Wi-Fi. If you pick Browser Proxy while on Balanced mode, it warns you because browser proxies often leak UDP unless Strict mode is on.</li>
+                </ul>
+              </article>
+
+              <article class="surface section-card doc-card">
+                <h2 class="section-heading">3. Status Labels &amp; Incognito</h2>
+                <ul class="plain-list">
+                  <li><strong>Protected:</strong> Your selected policy is active and controlled by this extension.</li>
+                  <li><strong>Limited:</strong> Protection is active, but either you are missing Strict mode on a Browser Proxy, or Incognito windows are not covered yet.</li>
+                  <li><strong>Conflict:</strong> Another VPN/privacy extension or company administrator policy is overriding WebRTC settings. Open your other extensions to check which one is taking control.</li>
+                  <li><strong>Disabled / Unsupported:</strong> Either protection is switched off, or your browser does not support that specific setting.</li>
+                  <li><strong>Incognito / Private Coverage:</strong> In Chrome/Edge/Brave, extensions cannot protect Incognito tabs unless you open <code class="mono">chrome://extensions</code> &rarr; Details &rarr; enable <strong>Allow in Incognito</strong>.</li>
+                </ul>
+              </article>
+
+              <article class="surface section-card doc-card">
+                <h2 class="section-heading">4. Privacy Hardening Controls</h2>
+                <p class="muted-copy">These 5 built-in browser switches close extra tracking leaks without adding any permissions:</p>
+                <ul class="plain-list">
+                  <li><strong>Disable Network Prediction / Prefetching:</strong> Stops the browser from pre-loading links and DNS before you even click them (can leak IPs outside extensions).</li>
+                  <li><strong>Disable Hyperlink Auditing (&lt;a ping&gt;):</strong> Blocks hidden tracking pings that websites attach to links when you click them.</li>
+                  <li><strong>Disable HTTP Referrers:</strong> Stops sending the previous website's URL to the next website you click to.</li>
+                  <li><strong>Disable Alternate Error Pages:</strong> Prevents mistyped URLs from being sent to a web service for error suggestions.</li>
+                  <li><strong>Disable Search Suggestions:</strong> Stops sending every keystroke from your address bar to your search engine before you press Enter.</li>
+                </ul>
+              </article>
+
+              <article class="surface section-card doc-card">
+                <h2 class="section-heading">5. Page Trap Shield &amp; X-Ray Inspector</h2>
+                <p class="muted-copy">Stops sneaky webpage tricks and hidden overlays (uses optional permissions only if you enable it):</p>
+                <ul class="plain-list">
+                  <li><strong>Transparent Overlay &amp; Clickjacking Guard:</strong> Websites sometimes place an invisible box (<code class="mono">opacity: 0</code>) over a Play/Download button so your click hits an ad instead. X-Ray marks these in red and can set <code class="mono">pointer-events: none</code> so your click goes to the real button. (We do not force every site element to <code class="mono">opacity: 1</code> so normal menus keep working.)</li>
+                  <li><strong>New-Tab / Pop-under Guard:</strong> Intercepts sneaky <code class="mono">window.open()</code> and hidden link clicks, shows you the destination URL, and lets you click <strong>Open Anyway</strong> or <strong>Block &amp; Dismiss</strong>.</li>
+                  <li><strong>Tabnabbing Protection:</strong> Automatically adds <code class="mono">rel="noopener noreferrer"</code> to new-tab links so the opened tab cannot redirect the original tab.</li>
+                  <li><strong>Back-Button History Trap Guard:</strong> Stops pages from spamming <code class="mono">history.pushState()</code> to trap you when you hit the browser Back button.</li>
+                  <li><strong>Clipboard Hijack Guard:</strong> Blocks scripts from swapping text on your clipboard when you copy something.</li>
+                  <li><strong>Tiny 1x1 &amp; Off-Screen Traps + Script Count:</strong> X-Ray finds microscopic iframes, off-screen links, and counts active scripts on the page.</li>
+                </ul>
+              </article>
+
+              <article class="surface section-card doc-card">
+                <h2 class="section-heading">6. Diagnostics, Recovery &amp; Backups</h2>
+                <ul class="plain-list">
+                  <li><strong>Run Local Diagnostics (Offline):</strong> Tests WebRTC offline without contacting any server. Checks if your raw home/office IP leaks or is safely hidden behind a <code class="mono">.local</code> mDNS address.</li>
+                  <li><strong>mDNS (.local):</strong> Good privacy behavior! Seeing <code class="mono">xxxx.local</code> means Chrome/Firefox masked your real local IP.</li>
+                  <li><strong>Run Opt-in Remote STUN Test:</strong> Contacts a STUN server (only after you check consent) to show what public IP WebRTC sees. If your VPN is on, it should show your VPN IP — not your real ISP IP.</li>
+                  <li><strong>Dual-Stack IPv4 + IPv6 Warning:</strong> Warns if both a public IPv4 and IPv6 address appear (a sign an IPv4-only VPN may be leaking IPv6).</li>
+                  <li><strong>Automatic Recovery &amp; Anti-Tamper Breaker:</strong> Restores your WebRTC rule if something resets it. If another script resets it &gt;3 times in 15 seconds, it pauses to avoid an infinite loop.</li>
+                  <li><strong>Export / Import JSON &amp; Activity Log:</strong> Save/restore your settings locally, or inspect timestamped events (no URLs or IPs are ever stored).</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 7: PRIVACY & ABOUT -->
+          <section id="view-privacy" class="view-panel" hidden>
+            <div class="two-col">
+              <section class="surface section-card">
+                <h2 class="section-heading">Zero-Telemetry Architecture</h2>
+                <ul class="plain-list">
+                  <li>No analytics, crash telemetry, or tracking identifiers.</li>
+                  <li>No browsing history, tab URLs, or website content stored or uploaded.</li>
+                  <li>Default install requests only <code class="mono">storage</code> and <code class="mono">privacy</code>; Page Trap Shield permissions are strictly optional.</li>
+                  <li>Settings and activity logs stay strictly in local browser storage.</li>
+                  <li>Remote STUN diagnostics run only when you explicitly opt in and click the test button.</li>
+                </ul>
+              </section>
+
+              <section class="surface section-card">
+                <h2 class="section-heading">Known Scope &amp; Limitations</h2>
+                <ul class="plain-list">
+                  <li>Controls browser-level <code class="mono">webRTCIPHandlingPolicy</code>, privacy APIs, and optional page trap guards; does not replace a VPN or OS-level firewall.</li>
+                  <li>Does not block OS-level DNS leaks or non-browser network traffic.</li>
+                  <li>Strict UDP blocking (<code class="mono">disable_non_proxied_udp</code>) may break peer-to-peer WebRTC voice and video calls when no UDP proxy is configured.</li>
+                </ul>
+                <div class="divider"></div>
+                <div class="meta-links">
+                  <a href="https://github.com/a8763506128977812212307169331690/WebRTC-Leak-Prevent" target="_blank" rel="noreferrer">WebRTC Leak Prevent</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="https://github.com/DrSmoK3y/WebRTC-Leak-Prevent" target="_blank" rel="noreferrer">DrSmoK3y</a>
+                </div>
+              </section>
+            </div>
+          </section>
+        </main>
+
+        <footer class="workspace-footer">
+          <span>WebRTC Leak Prevent v2.5</span>
+          <div class="footer-links">
+            <a href="https://github.com/a8763506128977812212307169331690/WebRTC-Leak-Prevent" target="_blank" rel="noreferrer">WebRTC Leak Prevent</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/DrSmoK3y/WebRTC-Leak-Prevent" target="_blank" rel="noreferrer">DrSmoK3y</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="/src/ui/dashboard/dashboard.js"></script>
+  </body>
+</html>
