@@ -64,23 +64,7 @@ These 5 switches use your existing `privacy` permission to block extra leaks wit
 
 ---
 
-## 5. Page Trap Shield & X-Ray Inspector *(Optional)*
-
-Default installation never asks to read websites. If you turn on **Page Trap Shield**, the browser asks for optional permissions (`scripting` + `tabs` + site access) so it can defend you against sneaky webpage traps:
-
-| Defense / Tool | What Trap It Catches & How It Helps |
-| --- | --- |
-| **Transparent Overlay / Clickjacking Detector** | Some shady sites put an invisible box (`opacity: 0`) over a "Download" or "Play" button so your click hits an ad instead. **X-Ray** highlights these invisible traps with a dashed red outline. *(We highlight/neutralize overlays instead of forcing `opacity: 1` on everything so normal website menus and animations don't break.)* |
-| **Neutralize Invisible Overlay Clicks** | Sets `pointer-events: none` on flagged transparent overlays during an X-Ray scan so your clicks pass straight through to the real button underneath. |
-| **New-Tab / Pop-under Redirect Guard** | Catches sneaky `window.open()` and hidden link `.click()` redirects. Instead of jumping to a mystery site, a small box shows you the destination URL and lets you click **Open Anyway** or **Block & Dismiss**. |
-| **Tabnabbing Guard (`noopener`)** | Automatically adds `rel="noopener noreferrer"` to `_blank` links so a newly opened tab cannot secretly redirect your original tab. |
-| **Back-Button History Trap Guard** | Blocks pages from spamming `history.pushState()` (>4 pushes in 2 seconds) to lock your Back button on an ad page. |
-| **Clipboard Hijack Guard** | Stops pages from silently replacing your copied text when you press Copy. |
-| **Tiny `1x1` & Off-Screen Traps + Script Count** | **Run X-Ray Scan** also lists microscopic (`0x0` / `1x1`) iframes, off-screen links (`left < -400px`), and shows how many `<script>` tags are running on the page. |
-
----
-
-## 6. Diagnostics, Recovery & Backups
+## 5. Diagnostics, Recovery & Backups
 
 ### WebRTC Diagnostics
 - **Run Local Diagnostics (Offline):** Runs completely offline (`iceServers: []`, sends zero network packets). Checks whether WebRTC shows your real local Wi-Fi IP or safely masks it with a `.local` mDNS name.
